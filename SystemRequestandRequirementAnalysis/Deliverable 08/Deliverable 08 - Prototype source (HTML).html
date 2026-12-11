@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MindTap Engagement Score Details – prototype</title>
+<style>
+:root{--ink:#1f2933;--muted:#5b6670;--line:#d9dee3;--bar:#2f3438;--tab:#3b4146;--blue:#1f6fd1;--blue2:#e8f1fc;
+--green:#1e7b45;--greenbg:#e3f3e8;--amber:#9a5b00;--amberbg:#fdf0d8;--red:#b42318;--redbg:#fde7e5;--bg:#f4f6f8}
+*{box-sizing:border-box}body{margin:0;background:#888;font-family:Inter,"DejaVu Sans",Arial,sans-serif;color:var(--ink)}
+.screen{width:1280px;height:800px;background:var(--bg);position:relative;overflow:hidden;margin:20px auto}
+.top{height:44px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:10px;font-size:13px;color:var(--muted)}
+.top b{color:#2c3e50;letter-spacing:.5px}.top .sp{flex:1}.top .user{color:var(--ink)}
+.prog{height:34px;background:var(--bar);color:#fff;display:flex;align-items:center;padding:0 18px;font-weight:600;font-size:14px}
+.tabs{display:flex;background:var(--tab);padding-left:18px}
+.tabs div{color:#e5e7eb;font-size:13px;padding:9px 30px}.tabs .on{background:#fff;color:var(--ink);font-weight:600}
+.sub{display:flex;gap:8px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);align-items:center}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:14px;padding:4px 14px;color:var(--muted)}
+.pill.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.crumb{font-size:12px;color:var(--muted);padding:10px 22px 0}.crumb b{color:var(--ink)}
+.btn{font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;color:var(--ink);font-weight:600;display:inline-block}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:12px;padding:3px 10px}
+.hi{background:var(--greenbg);color:var(--green)}.mo{background:var(--amberbg);color:var(--amber)}.lo{background:var(--redbg);color:var(--red)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px}
+.note{font-size:11.5px;color:var(--muted)}
+/* scatter */
+.plot{position:absolute;left:18px;right:18px;top:166px;height:560px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.grid{position:absolute;left:70px;right:20px;top:60px;bottom:40px}
+.gl{position:absolute;left:0;right:0;border-top:1px solid #edf0f2;font-size:10.5px;color:var(--muted)}
+.gl span{position:absolute;left:-40px;top:-7px}
+.zone{position:absolute;top:-46px;width:33.33%;text-align:center;font-size:12.5px;font-weight:700}
+.zone small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.sep{position:absolute;top:-10px;bottom:0;border-left:1px dashed #cfd6dc}
+.dot{position:absolute;width:11px;height:11px;border-radius:50%;margin:-5px 0 0 -5px;border:1px solid #fff}
+.avg{position:absolute;left:0;right:0;border-top:2px solid var(--blue)}
+.avg span{position:absolute;left:6px;top:-18px;font-size:11px;font-weight:700;color:var(--blue)}
+.pop{position:absolute;width:300px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.pop h4{margin:0 0 4px;font-size:14px}.pop table{width:100%;font-size:12px;border-collapse:collapse;margin:8px 0}
+.pop td{padding:3px 0;border-bottom:1px solid #f0f2f4}.pop td:last-child{text-align:right;font-weight:600}
+.legend{position:absolute;left:18px;right:18px;bottom:14px;display:flex;gap:18px;align-items:center;font-size:12px;color:var(--muted)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+/* details */
+.head{position:absolute;left:18px;right:18px;top:166px;height:96px;padding:14px 18px;display:flex;align-items:center;gap:22px}
+.score{font-size:44px;font-weight:800;line-height:1}.score small{font-size:16px;color:var(--muted);font-weight:600}
+.who h3{margin:0;font-size:18px}.who p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.tbl{position:absolute;left:18px;top:274px;width:770px;height:330px;padding:12px 14px}
+.tbl h5,.chart h5,.form h5{margin:0 0 8px;font-size:13.5px}
+table.cat{width:100%;border-collapse:collapse;font-size:12.5px}
+table.cat th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding:6px 6px}
+table.cat td{border-bottom:1px solid #edf0f2;padding:8px 6px}
+table.cat td.n,table.cat th.n{text-align:right}
+table.cat tr.tot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none}
+.weak td{background:#fff7e6}
+.i{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid var(--muted);font-size:10px;text-align:center;line-height:13px;color:var(--muted);margin-left:4px;font-weight:700}
+.chart{position:absolute;left:800px;right:18px;top:274px;height:330px;padding:12px 14px}
+.row{display:flex;align-items:center;font-size:11.5px;margin:11px 0}
+.row .l{width:128px;color:var(--ink)}.track{flex:1;height:16px;background:#eef1f4;border-radius:3px;position:relative}
+.fill{height:100%;border-radius:3px;background:#5b8def}.fill.w{background:#d97706}
+.row .v{width:62px;text-align:right;font-weight:700}
+.form{position:absolute;left:18px;right:18px;top:616px;height:110px;padding:12px 16px}
+.eq{font-family:"DejaVu Sans Mono",monospace;font-size:13px;background:#f6f8fa;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin-top:4px}
+.foot{position:absolute;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.help{position:absolute;right:18px;top:166px;width:380px;bottom:16px;padding:16px 18px;box-shadow:-8px 0 24px rgba(0,0,0,.12);overflow:hidden}
+.help h4{margin:0 0 6px;font-size:16px}.help p{font-size:12px;margin:6px 0;color:var(--muted)}
+.help dl{font-size:12px;margin:8px 0}.help dt{font-weight:700;margin-top:8px}.help dd{margin:2px 0 0;color:var(--muted)}
+.ann{position:absolute;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:3px 8px}
+</style></head><body>
+
+<!-- ============ S1: improved Analytics scatter with hover breakdown ============ -->
+<div class="screen" id="s1">
+ <div class="top"><b>CENGAGE | MINDTAP</b><span class="sp"></span><span>Search this course</span><span class="user">Walter ▾</span></div>
+ <div class="prog">Progress</div>
+ <div class="tabs"><div>Home</div><div class="on">Analytics</div><div>Gradebook</div><div>Settings</div><div>Roster</div></div>
+ <div class="sub"><span class="pill on">Engagement Level</span><span class="pill">Time in Course</span><span class="pill">% Activities Accessed</span>
+  <span style="flex:1"></span><span class="note">COMP 237 · Last updated Nov 14, 2026, 3:53 AM (refreshes every 24 h)</span></div>
+ <div class="plot">
+  <div class="grid" id="g1">
+   <div class="zone" style="left:0;color:var(--red)">Low Engagement (0–49)<small>4 students</small></div>
+   <div class="zone" style="left:33.33%;color:var(--amber)">Moderate Engagement (50–79)<small>17 students</small></div>
+   <div class="zone" style="left:66.66%;color:var(--green)">High Engagement (80–100)<small>10 students</small></div>
+   <div class="sep" style="left:33.33%"></div><div class="sep" style="left:66.66%"></div>
+   <div style="position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:12px;color:var(--muted)">Engagement score (0 → 100, new weighted formula) →</div>
+  </div>
+ </div>
+ <div class="card pop" style="left:815px;top:330px">
+  <h4>Jordan Lee</h4><span class="badge mo">Moderate · 72.5 / 100</span>
+  <table>
+   <tr><td>Assignment completion</td><td>90</td></tr><tr><td>On-time submission</td><td>80</td></tr>
+   <tr><td>Activity performance</td><td>85</td></tr><tr><td>Time in course (8 h)</td><td>35</td></tr>
+   <tr><td>Content accessed</td><td>60</td></tr><tr><td>Login regularity</td><td>70</td></tr>
+  </table>
+  <span class="btn pri">View score details ›</span> <span class="note" style="margin-left:6px">or click the dot</span>
+ </div>
+ <div class="legend"><span><span class="sw" style="background:var(--red)"></span>Low</span><span><span class="sw" style="background:#d97706"></span>Moderate</span><span><span class="sw" style="background:var(--green)"></span>High</span>
+  <span>Y axis: course score (%) · X position: engagement score (new weighted formula)</span><span style="flex:1"></span><span class="btn">How is engagement calculated? ⓘ</span></div>
+</div>
+
+<!-- ============ S2: Engagement Score Details ============ -->
+<div class="screen" id="s2">
+ <div class="top"><b>CENGAGE | MINDTAP</b><span class="sp"></span><span>Search this course</span><span class="user">Walter ▾</span></div>
+ <div class="prog">Progress</div>
+ <div class="tabs"><div>Home</div><div class="on">Analytics</div><div>Gradebook</div><div>Settings</div><div>Roster</div></div>
+ <div class="sub"><span class="btn">‹ Back to Analytics</span><span class="crumb" style="padding:0 0 0 6px">Analytics › Engagement Level › <b>Engagement Score Details</b></span><span style="flex:1"></span><span class="btn">‹ Previous student</span><span class="btn">Next student ›</span></div>
+ <div class="card head">
+  <div class="who"><h3>Jordan Lee</h3><p>COMP 237 · Section A · Course score 86%</p><p>Data last updated Nov 14, 2026, 3:53 AM</p></div>
+  <div style="flex:1"></div>
+  <div style="text-align:right"><div class="note">Final engagement score</div><div class="score">72.5 <small>/ 100</small></div></div>
+  <div><span class="badge mo" style="font-size:15px;padding:7px 14px">● Moderate engagement</span><div class="note" style="margin-top:6px">Class average 69.7</div></div>
+ </div>
+ <div class="card tbl"><h5>Category breakdown <span class="i">i</span></h5>
+  <table class="cat"><tr><th>Priority</th><th>Category</th><th>Raw value</th><th class="n">Score (0–100)</th><th class="n">Weight</th><th class="n">Points</th><th class="n">Class avg</th></tr>
+   <tr><td>1</td><td>Assignment completion</td><td>18 of 20 submitted</td><td class="n">90</td><td class="n">25%</td><td class="n">22.50</td><td class="n">80</td></tr>
+   <tr><td>2</td><td>On-time submission</td><td>16 of 20 on time</td><td class="n">80</td><td class="n">20%</td><td class="n">16.00</td><td class="n">68</td></tr>
+   <tr><td>3</td><td>Activity performance</td><td>85% average</td><td class="n">85</td><td class="n">15%</td><td class="n">12.75</td><td class="n">84</td></tr>
+   <tr class="weak"><td>4</td><td>Time in course ⚠</td><td>8.0 h of 23.0 h avg</td><td class="n">35</td><td class="n">15%</td><td class="n">5.25</td><td class="n">60</td></tr>
+   <tr><td>5</td><td>Content accessed</td><td>30 of 50 items</td><td class="n">60</td><td class="n">15%</td><td class="n">9.00</td><td class="n">56</td></tr>
+   <tr><td>6</td><td>Login regularity</td><td>7 of 10 weeks</td><td class="n">70</td><td class="n">10%</td><td class="n">7.00</td><td class="n">61</td></tr>
+   <tr class="tot"><td></td><td>Final engagement score</td><td></td><td></td><td class="n">100%</td><td class="n">72.5</td><td class="n">69.7</td></tr>
+  </table></div>
+ <div class="card chart"><h5>Points earned vs. maximum</h5>
+  <div class="row"><span class="l">Completion</span><span class="track"><span class="fill" style="width:90%;display:block"></span></span><span class="v">22.50/25</span></div>
+  <div class="row"><span class="l">On-time</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="v">16.00/20</span></div>
+  <div class="row"><span class="l">Performance</span><span class="track"><span class="fill" style="width:85%;display:block"></span></span><span class="v">12.75/15</span></div>
+  <div class="row"><span class="l">Time in course</span><span class="track"><span class="fill w" style="width:35%;display:block"></span></span><span class="v">5.25/15</span></div>
+  <div class="row"><span class="l">Content accessed</span><span class="track"><span class="fill" style="width:60%;display:block"></span></span><span class="v">9.00/15</span></div>
+  <div class="row"><span class="l">Login regularity</span><span class="track"><span class="fill" style="width:70%;display:block"></span></span><span class="v">7.00/10</span></div>
+  <p class="note" style="margin-top:14px">Orange = weakest category (lowest share of its maximum).</p></div>
+ <div class="card form"><h5>How this score was calculated</h5>
+  <div class="eq">E = 0.25×90 + 0.20×80 + 0.15×85 + 0.15×35 + 0.15×60 + 0.10×70 = 22.5 + 16.0 + 12.75 + 5.25 + 9.0 + 7.0 = <b>72.5</b></div>
+  <div class="note" style="margin-top:7px">Levels: <span class="badge hi">High 80–100</span> <span class="badge mo">Moderate 50–79</span> <span class="badge lo">Low 0–49</span> &nbsp; Category scores are whole numbers; points keep two decimals; the final score is rounded to one decimal.</div></div>
+</div>
+
+<!-- ============ S3: Details for a low-engagement student with on-screen help open ============ -->
+<div class="screen" id="s3">
+ <div class="top"><b>CENGAGE | MINDTAP</b><span class="sp"></span><span>Search this course</span><span class="user">Walter ▾</span></div>
+ <div class="prog">Progress</div>
+ <div class="tabs"><div>Home</div><div class="on">Analytics</div><div>Gradebook</div><div>Settings</div><div>Roster</div></div>
+ <div class="sub"><span class="btn">‹ Back to Analytics</span><span class="crumb" style="padding:0 0 0 6px">Analytics › Engagement Level › <b>Engagement Score Details</b></span><span style="flex:1"></span></div>
+ <div class="card head" style="right:410px">
+  <div class="who"><h3>Sam Patel</h3><p>COMP 237 · Section A · Course score 61%</p><p>Data last updated Nov 14, 2026, 3:53 AM</p></div>
+  <div style="flex:1"></div>
+  <div style="text-align:right"><div class="note">Final engagement score</div><div class="score">45.4 <small>/ 100</small></div></div>
+  <div><span class="badge lo" style="font-size:14px;padding:6px 12px">● Low</span></div>
+ </div>
+ <div class="card tbl" style="width:842px;height:420px"><h5>Category breakdown</h5>
+  <table class="cat"><tr><th>Priority</th><th>Category</th><th>Raw value</th><th class="n">Score</th><th class="n">Weight</th><th class="n">Points</th><th class="n">Class avg</th></tr>
+   <tr><td>1</td><td>Assignment completion</td><td>11 of 20 submitted</td><td class="n">55</td><td class="n">25%</td><td class="n">13.75</td><td class="n">80</td></tr>
+   <tr><td>2</td><td>On-time submission</td><td>8 of 20 on time</td><td class="n">40</td><td class="n">20%</td><td class="n">8.00</td><td class="n">68</td></tr>
+   <tr><td>3</td><td>Activity performance</td><td>62% average</td><td class="n">62</td><td class="n">15%</td><td class="n">9.30</td><td class="n">84</td></tr>
+   <tr><td>4</td><td>Time in course</td><td>9.0 h of 23.0 h avg</td><td class="n">39</td><td class="n">15%</td><td class="n">5.85</td><td class="n">60</td></tr>
+   <tr class="weak"><td>5</td><td>Content accessed ⚠</td><td>15 of 50 items</td><td class="n">30</td><td class="n">15%</td><td class="n">4.50</td><td class="n">56</td></tr>
+   <tr><td>6</td><td>Login regularity</td><td>4 of 10 weeks</td><td class="n">40</td><td class="n">10%</td><td class="n">4.00</td><td class="n">61</td></tr>
+   <tr class="tot"><td></td><td>Final engagement score</td><td></td><td></td><td class="n">100%</td><td class="n">45.4</td><td class="n">69.7</td></tr>
+  </table>
+  <div class="eq" style="margin-top:14px">E = 0.25×55 + 0.20×40 + 0.15×62 + 0.15×39 + 0.15×30 + 0.10×40 = <b>45.4</b></div>
+ </div>
+ <div class="card help"><h4>How is engagement calculated? <span style="float:right;color:var(--muted)">✕</span></h4>
+  <p>Each category is scored 0–100, multiplied by its weight, and added up. The weights total 100%, so the final score is out of 100.</p>
+  <dl>
+   <dt>1 · Assignment completion (25%)</dt><dd>Activities submitted ÷ activities due so far.</dd>
+   <dt>2 · On-time submission (20%)</dt><dd>Activities submitted by the due date ÷ activities due so far.</dd>
+   <dt>3 · Activity performance (15%)</dt><dd>Average score on graded MindTap activities.</dd>
+   <dt>4 · Time in course (15%)</dt><dd>Student hours ÷ class average hours, capped at 100.</dd>
+   <dt>5 · Content accessed (15%)</dt><dd>Readings and activities opened ÷ items assigned so far.</dd>
+   <dt>6 · Login regularity (10%)</dt><dd>Weeks with at least one login ÷ weeks elapsed.</dd>
+  </dl>
+  <p><span class="badge hi">High 80–100</span> <span class="badge mo">Moderate 50–79</span> <span class="badge lo">Low 0–49</span></p>
+  <p>If no activities are due yet in a category, it is left out and the other weights are scaled to 100%.</p>
+ </div>
+</div>
+
+<script>
+// scatter dots for S1 (illustrative class of 31). x = engagement score 0-100, y = course score %
+const pts=[[22,0],[38,52],[44,61],[47,74],[52,84],[55,92],[57,95],[59,88],[61,97],[62,90],[64,93],[66,96],[67,58],[68,91],[69,99],[71,94],[72.5,86],[73,98],[75,92],[77,95],[78,89],[81,97],[83,100],[84,93],[86,99],[87,96],[89,98],[91,100],[92,95],[94,97],[96,100]];
+const g=document.getElementById('g1');
+for(const v of [0,20,40,60,80,100]){const d=document.createElement('div');d.className='gl';d.style.top=(100-v)+'%';d.innerHTML='<span>'+v+'%</span>';g.appendChild(d)}
+const avg=document.createElement('div');avg.className='avg';avg.style.top=(100-87)+'%';avg.innerHTML='<span>Class average course score (87%)</span>';g.appendChild(avg);
+for(const [x,y] of pts){const d=document.createElement('div');d.className='dot';d.style.left=x+'%';d.style.top=(100-y)+'%';
+ d.style.background=x<50?'#b42318':x<80?'#d97706':'#1e7b45';if(x===72.5){d.style.width='17px';d.style.height='17px';d.style.margin='-8px 0 0 -8px';d.style.border='3px solid #1f6fd1'}g.appendChild(d)}
+</script>
+</body></html>
